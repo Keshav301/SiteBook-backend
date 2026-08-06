@@ -2,12 +2,15 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import cors from 'cors';
 import helmet from 'helmet';
 import { sendSuccess, sendError } from './core/utils/response.js';
+import authRoutes from './modules/auth/auth.routes.js';
 
 const app = express();
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+
+app.use('/api/v1/auth', authRoutes);
 
 app.get('/api/v1/health', (req: Request, res: Response) => {
     sendSuccess(res, 200, { status: 'ok' }, 'Health check passed');
