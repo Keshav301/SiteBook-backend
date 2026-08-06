@@ -70,7 +70,8 @@ const seedDB = async () => {
         const threeHoursAgo = new Date(Date.now() - 3 * 60 * 60 * 1000);
         const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000);
 
-        await Visitor.insertMany([
+        // Base specific visitors to ensure we have overstaying, checked-out, and active examples
+        const baseVisitors = [
             {
                 fullName: 'Rahul Sharma',
                 company: 'Infosys',
@@ -87,41 +88,45 @@ const seedDB = async () => {
                 hostId: users[1]!._id, // Visiting Ravi
                 purpose: 'Meeting',
                 badgeNumber: 'V-002',
-                checkInTime: nineHoursAgo,
+                checkInTime: nineHoursAgo, // Overstaying
                 checkOutTime: null,
                 organizationId: org1._id,
             },
             {
                 fullName: 'Amit Patel',
                 company: 'HCL Technologies',
-                hostId: users[0]!._id, // Visiting Aarav
+                hostId: users[0]!._id,
                 purpose: 'Delivery',
                 badgeNumber: 'V-003',
                 checkInTime: fourHoursAgo,
-                checkOutTime: threeHoursAgo,
+                checkOutTime: threeHoursAgo, // Checked Out
                 organizationId: org1._id,
             },
             {
                 fullName: 'Sneha Desai',
                 company: 'Tech Mahindra',
-                hostId: users[3]!._id, // Visiting Vikram
+                hostId: users[3]!._id, // Visiting Vikram (TCS)
                 purpose: 'Interview',
                 badgeNumber: 'S-101',
                 checkInTime: new Date(),
                 checkOutTime: null,
                 organizationId: org2._id,
-            },
-            {
-                fullName: 'Karan Singh',
-                company: 'L&T',
-                hostId: users[4]!._id, // Visiting Neha
-                purpose: 'Contract signing',
-                badgeNumber: 'S-102',
-                checkInTime: threeHoursAgo,
-                checkOutTime: null,
-                organizationId: org2._id,
             }
-        ]);
+        ];
+
+        // Generate 25 more random visitors for Reliance to demonstrate pagination
+        const generatedVisitors = Array.from({ length: 25 }).map((_, i) => ({
+            fullName: `Test Visitor ${i + 1}`,
+            company: ['Google', 'Microsoft', 'Amazon', 'Meta', 'Netflix'][i % 5],
+            hostId: users[Math.floor(Math.random() * 3)]!._id, // Random Reliance host (0, 1, or 2)
+            purpose: ['Meeting', 'Interview', 'Delivery', 'Maintenance'][i % 4],
+            badgeNumber: `V-${100 + i}`,
+            checkInTime: new Date(Date.now() - (Math.random() * 10 * 60 * 60 * 1000)), // Random time within last 10 hours
+            checkOutTime: Math.random() > 0.5 ? new Date(Date.now() - (Math.random() * 2 * 60 * 60 * 1000)) : null, // 50% chance checked out
+            organizationId: org1._id,
+        }));
+
+        await Visitor.insertMany([...baseVisitors, ...generatedVisitors]);
 
         console.log('Database seeded successfully.');
         process.exit(0);
