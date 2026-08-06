@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../users/user.model.js';
+import '../organizations/organization.model.js';
 import { config } from '../../core/config.js';
 import { sendSuccess, sendError } from '../../core/utils/response.js';
 
