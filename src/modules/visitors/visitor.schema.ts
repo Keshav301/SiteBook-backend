@@ -32,8 +32,8 @@ export const getVisitorsQuerySchema = z.object({
         q: z.string().optional(),
         status: z.enum(['active', 'completed']).optional(),
         hostId: z.string().regex(objectIdRegex).optional(),
-        page: z.string().regex(/^\d+$/).optional().transform(Number),
-        limit: z.string().regex(/^\d+$/).optional().transform(Number),
+        page: z.coerce.number().min(1).optional().default(1),
+        limit: z.coerce.number().min(1).max(100, 'Limit cannot exceed 100').optional().default(10),
     }),
 });
 

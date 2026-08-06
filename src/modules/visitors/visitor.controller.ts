@@ -50,3 +50,36 @@ export const updateVisitor = async (req: Request, res: Response) => {
         return sendError(res, 500, 'Failed to update visitor', error);
     }
 };
+
+export const getVisitors = async (req: Request, res: Response) => {
+  try {
+    const organizationId = req.user?.organizationId as string;
+    const { q, status, hostId, page, limit } = req.query;
+
+    const result = await visitorService.getVisitors(
+      organizationId,
+      { 
+        q: q as string, 
+        status: status as 'active' | 'completed', 
+        hostId: hostId as string 
+      },
+      page ? Number(page) : 1,
+      limit ? Number(limit) : 10
+    );
+
+    return sendSuccess(res, 200, result, 'Visitors retrieved successfully');
+  } catch (error) {
+    return sendError(res, 500, 'Failed to fetch visitors', error);
+  }
+};
+
+export const getVisitorSummary = async (req: Request, res: Response) => {
+  try {
+    const organizationId = req.user?.organizationId as string;
+    const summary = await visitorService.getVisitorSummary(organizationId);
+    
+    return sendSuccess(res, 200, summary, 'Visitor summary retrieved successfully');
+  } catch (error) {
+    return sendError(res, 500, 'Failed to fetch visitor summary', error);
+  }
+};
